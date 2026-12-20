@@ -11,7 +11,13 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      # actions/checkout kan ikke hente commits fra et SHA-256-repository, så der klones med git direkte
+      - name: Hent koden
+        run: |
+          git clone --depth 1 --branch "${GITHUB_REF_NAME}" "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" src
+          shopt -s dotglob
+          mv src/* .
+          rmdir src
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
