@@ -12,13 +12,33 @@ android {
         applicationId = "dk.sparometer.android"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        // GitHub Actions tæller op for hver bygning, så en ny APK altid kan installeres oven på den gamle
+        versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
+        versionName = "1.0." + (System.getenv("GITHUB_RUN_NUMBER") ?: "0")
+    }
+
+    // Fast signeringsnøgle fra GitHub-hemmelighederne (se android/README.md).
+    // Uden nøglen bygges kun en debug-udgave.
+    val keystoreFile = System.getenv("SPAROMETER_KEYSTORE_FILE")?.let { file(it) }
+    signingConfigs {
+        if (keystoreFile != null && keystoreFile.exists()) {
+            create("release") {
+                storeFile = keystoreFile
+                storePassword = System.getenv("SPAROMETER_KEYSTORE_PASSWORD")
+                keyAlias = "sparometer"
+                keyPassword = System.getenv("SPAROMETER_KEYSTORE_PASSWORD")
+                storeType = "PKCS12"
+            }
+        }
     }
 
     buildTypes {
         debug {
             isMinifyEnabled = false
+        }
+        release {
+            isMinifyEnabled = false
+            signingConfig = signingConfigs.findByName("release")
         }
     }
 

@@ -26,8 +26,26 @@ jobs:
           gradle-version: "8.10.2"
       - name: Byg APK
         working-directory: android
-        run: gradle --no-daemon assembleDebug
-      - run: cp android/app/build/outputs/apk/debug/app-debug.apk SparOmeter.apk
+        env:
+          KEYSTORE_B64: ${{ secrets.SPAROMETER_KEYSTORE }}
+          SPAROMETER_KEYSTORE_PASSWORD: ${{ secrets.SPAROMETER_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ] && [ -n "$SPAROMETER_KEYSTORE_PASSWORD" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/sparometer.p12"
+            export SPAROMETER_KEYSTORE_FILE="$RUNNER_TEMP/sparometer.p12"
+            gradle --no-daemon assembleRelease
+            cp app/build/outputs/apk/release/app-release.apk ../SparOmeter.apk
+            echo "Signeret med den faste nøgle" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning::Ingen signeringsnøgle i GitHub-hemmelighederne - bygger debug-udgave"
+            gradle --no-daemon assembleDebug
+            cp app/build/outputs/apk/debug/app-debug.apk ../SparOmeter.apk
+          fi
+          rm -f "$RUNNER_TEMP/sparometer.p12"
+      - name: Vis signatur
+        run: |
+          APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --print-certs SparOmeter.apk | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: android
