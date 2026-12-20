@@ -1,6 +1,7 @@
-.gradle/
-build/
-app/build/
-local.properties
-*.iml
-.idea/
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.apk
+windows/*.exe
+__pycache__/

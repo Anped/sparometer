@@ -1,0 +1,58 @@
+SparOmeter til Windows 11
+=========================
+
+Program til Spar'o'meter / NZR SEM16+ USB elmåler.
+Kræver ingen installation – .NET Framework 4.8 er allerede en del af Windows 11.
+
+
+Kom i gang
+----------
+1. Sæt Spar'o'meteret i en stikkontakt og forbind USB-kablet til PC'en.
+2. Start SparOmeter.exe (dobbeltklik).
+   Første gang kan Windows vise "Windows beskyttede din pc", fordi programmet ikke
+   er signeret: klik "Flere oplysninger" -> "Kør alligevel".
+3. Klik "Find måleren automatisk" – eller vælg COM-porten selv.
+   Kan du ikke se en COM-port, så åbn Enhedshåndtering -> "Porte (COM & LPT)".
+   Står kablet med gult udråbstegn, mangler driveren til USB-seriel-chippen
+   (oftest Prolific PL2303 eller FTDI) – hent den fra producentens hjemmeside.
+
+
+Faner
+-----
+Live-måling          Effekt (W), strøm (A), spænding (V) og frekvens (Hz) ca. hvert sekund
+                     med en løbende graf.
+
+Status og            Læser målerens ur, interval, logget tid, kWh, min/maks effekt, elpris,
+indstillinger        serienummer m.m. Her kan du også sætte uret til PC'ens tid, ændre
+                     loginterval, navn, elpris og måleperiode (1/7/30 døgn eller valgfri).
+
+Logning og data      "Slet gammel log og start ny": nulstiller loggen, sætter ur, interval
+                     og navn og starter logningen. Tag måleren med til apparatet.
+                     "Hent logdata": henter alle målinger, viser graf, tabel, samlet kWh,
+                     gennemsnit og pris. En rå kopi gemmes automatisk i
+                     Dokumenter\SparOmeter. "Eksportér til CSV" giver en fil der åbner
+                     direkte i dansk Excel.
+                     Gemte .raw-filer kan åbnes igen – også ved at trække dem over
+                     SparOmeter.exe.
+
+Kommunikation        Viser al trafik til og fra måleren (godt til fejlsøgning) og lader
+                     dig læse en vilkårlig OBIS-kode, fx 1.7.1 (effekt).
+
+
+Godt at vide
+------------
+* Ved 300 baud tager hver aflæsning omkring et sekund – status tager derfor 10–20 sek.
+* Hentning af logdata sker ved 9600 baud, men mange målinger kan tage et par minutter
+  (ca. 0,05 sek. pr. måling).
+* Hvis noget går galt midt i en overførsel, så prøv bare igen – programmet nulstiller
+  selv måleren, hvis den hænger i 9600 baud.
+
+
+Kildekode
+---------
+src\Meter.cs      Kommunikation med måleren + parsing af logdata
+src\MainForm.cs   Brugerfladen
+build.bat         Bygger SparOmeter.exe igen med Windows' indbyggede C#-compiler
+
+Protokollen er baseret på Hans Schou's sparometer.c og Elsparefondens/Teknologisk
+Instituts SparEl-program (begge GPL), som ligger i samme mappe.
